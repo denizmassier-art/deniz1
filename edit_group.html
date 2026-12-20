@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Update group</h2>
+<form method="post">
+  <label>Group name <input type="text" name="name" value="{{ group.name }}" required></label>
+  <p>Members (tick to add, untick to remove):</p>
+  {% for friend in friends %}
+    <label><input type="checkbox" name="members" value="{{ friend.id }}"
+      {% if friend.id in group.members %}checked{% endif %}> {{ friend.name }}</label>
+  {% endfor %}
+  <button>Save</button>
+</form>
+
+<h2>Delete group</h2>
+<form method="post" action="{{ url_for('delete_group', group_id=group.id) }}">
+  <label><input type="checkbox" name="sure" required> Yes, delete {{ group.name }}</label>
+  <button class="delete">Delete</button>
+</form>
+{% endblock %}

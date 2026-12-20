@@ -1,0 +1,66 @@
+# Every push to main: check the code, then put it live on deniz1.massieresdl.com.
+# Actions -> "Check and deploy" -> Run workflow -> "logs" shows the app's last 100 log lines.
+name: Check and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "deploy, or logs to see the app's last log lines"
+        type: choice
+        options: [deploy, logs]
+        default: deploy
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event_name == 'push' || inputs.action == 'deploy'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install requirements
+        run: pip install -r requirements.txt
+      - name: Check for Python syntax errors
+        run: python -m compileall -q .
+      - name: Build the Docker image
+        run: docker build -t deniz1-check .
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to the server
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s' "$VPS_SSH_KEY" | tr -d '\r\n\t ' | base64 -d > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 deniz1-deploy@"$VPS_HOST" deploy
+
+  logs:
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'logs'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Last 100 log lines of the app
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s' "$VPS_SSH_KEY" | tr -d '\r\n\t ' | base64 -d > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy -o BatchMode=yes -o ConnectTimeout=30 deniz1-deploy@"$VPS_HOST" logs

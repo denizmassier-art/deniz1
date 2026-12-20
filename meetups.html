@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Organise a meetup</h2>
+{% if not friends and not groups %}
+  <p class="muted">You need to <a href="{{ url_for('friends') }}">add friends</a> or create groups first.</p>
+{% else %}
+  <form method="post">
+    {% set m = form %}
+    {% include "_meetup_fields.html" %}
+    <button>Organise meetup</button>
+  </form>
+{% endif %}
+
+<h2>Upcoming meetups</h2>
+{% if not meetups %}
+  <p class="muted">There are no upcoming meetups.</p>
+{% endif %}
+{% for meetup in meetups %}
+  <div class="card">
+    <strong>{{ meetup.title }}</strong> (ID {{ meetup.id }})
+    <a href="{{ url_for('edit_meetup', meetup_id=meetup.id) }}">Change</a><br>
+    {{ meetup.date }} at {{ meetup.time }}, {{ meetup.location }}<br>
+    <span class="muted">With: {{ participant_names(meetup) | join(", ") }}</span>
+  </div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Update friend</h2>
+<form method="post">
+  <label>New name <input type="text" name="name" value="{{ friend.name }}" required></label>
+  <button>Save</button>
+</form>
+
+<h2>Delete friend</h2>
+<p>This also removes {{ friend.name }} from all groups and meetups.</p>
+<form method="post" action="{{ url_for('delete_friend', friend_id=friend.id) }}">
+  <label><input type="checkbox" name="sure" required> Yes, delete {{ friend.name }}</label>
+  <button class="delete">Delete</button>
+</form>
+{% endblock %}

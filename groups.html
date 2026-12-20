@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Create a group</h2>
+<form method="post">
+  <label>Group name <input type="text" name="name" required></label>
+  {% if friends %}
+    <p>Members:</p>
+    {% for friend in friends %}
+      <label><input type="checkbox" name="members" value="{{ friend.id }}"> {{ friend.name }}</label>
+    {% endfor %}
+  {% else %}
+    <p class="muted">You have no friends added yet. <a href="{{ url_for('friends') }}">Add friends first</a>.</p>
+  {% endif %}
+  <button>Create group</button>
+</form>
+
+<h2>Your groups</h2>
+{% if not groups %}
+  <p class="muted">You have not created any groups yet.</p>
+{% endif %}
+{% for group in groups %}
+  <div class="card">
+    <strong>{{ group.name }}</strong> (ID {{ group.id }})
+    <a href="{{ url_for('edit_group', group_id=group.id) }}">Change</a><br>
+    {% if not group.members %}
+      <span class="muted">No members yet.</span>
+    {% else %}
+      Members:
+      {% for member_id in group.members %}
+        {% set friend = find_friend(member_id) %}
+        {% if friend %}{{ friend.name }}{% if not loop.last %}, {% endif %}{% endif %}
+      {% endfor %}
+    {% endif %}
+  </div>
+{% endfor %}
+{% endblock %}

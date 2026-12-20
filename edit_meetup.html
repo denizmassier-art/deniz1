@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Update meetup</h2>
+<form method="post">
+  {% set m = meetup %}
+  {% include "_meetup_fields.html" %}
+  <button>Save</button>
+</form>
+
+<h2>Delete meetup</h2>
+<form method="post" action="{{ url_for('delete_meetup', meetup_id=meetup.id) }}">
+  <label><input type="checkbox" name="sure" required> Yes, delete {{ meetup.title }}</label>
+  <button class="delete">Delete</button>
+</form>
+{% endblock %}

@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- The frame around every page: title, menu and messages. The other pages fill in "content". -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meet IRL</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 16px; color: #222; }
+    header h1 { margin: 0 0 4px; }
+    nav a { margin-right: 14px; font-weight: 600; color: #1a5fb4; text-decoration: none; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+    .msg { padding: 8px 12px; border-radius: 6px; margin: 8px 0; background: #e6f4e6; }
+    .msg.error { background: #fbe3e3; }
+    input[type=text], input[type=date], input[type=time] { padding: 6px; width: 100%; max-width: 320px; box-sizing: border-box; }
+    button { padding: 6px 14px; margin-top: 8px; cursor: pointer; }
+    button.delete { background: #fbe3e3; border: 1px solid #c00; }
+    label { display: block; margin-top: 8px; }
+    .inline { display: inline; }
+    .muted { color: #777; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Meet IRL</h1>
+    <nav>
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('friends') }}">Friends</a>
+      <a href="{{ url_for('groups') }}">Groups</a>
+      <a href="{{ url_for('meetups') }}">Meetups</a>
+    </nav>
+  </header>
+
+  {# Messages from flash() in app.py #}
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="msg {{ category }}">{{ message }}</div>
+  {% endfor %}
+
+  {% block content %}{% endblock %}
+</body>
+</html>

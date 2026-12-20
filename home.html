@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<p>A program for organising meetups with your friends and groups.</p>
+
+<h2>Upcoming meetups</h2>
+{% if not meetups %}
+  <p class="muted">There are no upcoming meetups. <a href="{{ url_for('meetups') }}">Organise one</a>.</p>
+{% endif %}
+{% for meetup in meetups %}
+  <div class="card">
+    <strong>{{ meetup.title }}</strong><br>
+    {{ meetup.date }} at {{ meetup.time }}, {{ meetup.location }}<br>
+    <span class="muted">With: {{ participant_names(meetup) | join(", ") }}</span>
+  </div>
+{% endfor %}
+{% endblock %}
